@@ -1,36 +1,105 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# HealthFact AI — AI-Powered Medical Misinformation & Health Article Credibility Analyzer
 
-## Getting Started
+HealthFact AI is a production-ready hackathon MVP built to scan online health articles and medical text for credibility signals, logical fallacies, source citations, linguistic manipulation (e.g. fear-mongering, miracle cures), and clinical safety risks.
 
-First, run the development server:
+It is designed to evaluate **credibility-risk patterns** in communication rather than act as a clinical validation device or absolute truth detector.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+---
+
+## 🚀 Key Features
+
+*   **Dual Analysis Modes:**
+    *   **Paste Article:** Input raw health news or social media copy.
+    *   **Analyze URL:** Provide a public article link; the server fetches the page, strips noise (ads, headers, scripts) using Cheerio, and runs the credibility evaluation.
+*   **Structured AI Generation:** Enforces strict response schemas using the official `@google/genai` SDK and double-validates inputs and outputs with **Zod** for high reliability.
+*   **Visual Credibility Index:** Returns a dynamic 0–100 credibility score with safety warnings (Low, Moderate, High risk).
+*   **Granular Claim-Level Analysis:** Isolates specific health assertions, mapping out individual ratings (Supported/Reasonable, Uncertain, Potentially Misleading), confidence levels, and clinical reasoning.
+*   **Omission & Red Flag Scan:** Flags exaggerated timelines, miracle-cure promises, commercial bias, and lists missing citations or trial evidence.
+*   **Judge Demo Templates:** Includes two built-in sample articles (a highly suspicious miracle-cure article vs. a cautious clinical cinnamon review) to allow instant judging.
+
+---
+
+## 🛠️ Architecture Flow
+
+```
+              ┌────────────────────────┐
+              │     Next.js Portal     │
+              └───────────┬────────────┘
+                          │ (Paste Article OR Analyze URL)
+                          ▼
+              ┌────────────────────────┐
+              │   POST /api/analyze    │
+              └───────────┬────────────┘
+                          │
+            ┌─────────────┴─────────────┐
+            ▼ (If URL)                  ▼ (If Text)
+     ┌─────────────┐             ┌─────────────┐
+     │ Cheerio Web │             │ Sanitize &  │
+     │   Scraper   │             │ Limit Input │
+     └──────┬──────┘             └──────┬──────┘
+            │                           │
+            └─────────────┬─────────────┘
+                          ▼
+            ┌────────────────────────┐
+            │   Google Gemini API    │
+            │  ("gemini-2.5-flash")  │
+            │  Structured Schema JSON│
+            └───────────┬────────────┘
+                          │
+                          ▼
+            ┌────────────────────────┐
+            │   Zod Schema Parser    │
+            │ (Type Validation Sync) │
+            └───────────┬────────────┘
+                          │
+                          ▼
+            ┌────────────────────────┐
+            │   Results Dashboard    │
+            └────────────────────────┘
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+---
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 📦 Tech Stack
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+*   **Core:** Next.js 15 (App Router) + TypeScript
+*   **Styling:** Tailwind CSS v4
+*   **AI Engine:** Google Gemini API via `@google/genai`
+*   **HTML Scraping:** Cheerio (safe server-side text extraction)
+*   **Validation:** Zod
 
-## Learn More
+---
 
-To learn more about Next.js, take a look at the following resources:
+## ⚙️ Local Setup
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### 1. Prerequisites
+Ensure you have **Node.js 18.x** or higher installed.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### 2. Clone and Install Dependencies
+```bash
+npm install
+```
 
-## Deploy on Vercel
+### 3. Setup Environment Variables
+Create a `.env.local` file at the root of the project:
+```bash
+GEMINI_API_KEY=your_actual_google_studio_api_key
+```
+*(You can obtain a free API key from [Google AI Studio](https://aistudio.google.com/))*
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### 4. Run Development Server
+```bash
+npm run dev
+```
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### 5. Production Build & Start
+```bash
+npm run build
+npm run start
+```
+
+---
+
+## ⚖️ Verification & Limitations Guidance
+HealthFact AI analyzes style, syntax, and citation patterns. It does not access live clinical databases or electronic health registries. A prominent **Disclaimer and Verification Limitations Panel** is included on the dashboard to guide users to authoritative reference portals (e.g., PubMed, CDC, NIH, WHO) and direct consultation with licensed medical practitioners.
