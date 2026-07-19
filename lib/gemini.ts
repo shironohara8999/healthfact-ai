@@ -149,7 +149,7 @@ export async function analyzeContent(text: string): Promise<AnalysisResult> {
 
   try {
     const response = await ai.models.generateContent({
-      model: "gemini-1.5-flash",
+      model: "gemini-flash-latest",
       contents: `Please analyze the following health/medical content and return the JSON analysis report.
 
 Article Content:
