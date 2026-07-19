@@ -81,19 +81,31 @@ export default function Home() {
 
     const payload: { text?: string; url?: string } = {};
     if (activeTab === "text") {
-      if (!inputText.trim()) {
+      const trimmedText = inputText.trim();
+      if (!trimmedText) {
         setError("Please paste some health article text first.");
         setLoading(false);
         return;
       }
-      payload.text = inputText;
+      if (trimmedText.length < 50) {
+        setError("The provided text is too short. Please paste at least 50 characters of content.");
+        setLoading(false);
+        return;
+      }
+      payload.text = trimmedText;
     } else {
-      if (!inputUrl.trim()) {
+      const trimmedUrl = inputUrl.trim();
+      if (!trimmedUrl) {
         setError("Please enter a valid URL.");
         setLoading(false);
         return;
       }
-      payload.url = inputUrl;
+      if (!/^https?:\/\//i.test(trimmedUrl)) {
+        setError("Invalid URL format. Please make sure to include http:// or https://");
+        setLoading(false);
+        return;
+      }
+      payload.url = trimmedUrl;
     }
 
     try {
@@ -108,7 +120,9 @@ export default function Home() {
       const data = await res.json();
 
       if (!res.ok || !data.success) {
-        throw new Error(data.error || "Failed to analyze content.");
+        setError(data.error || "Failed to analyze content.");
+        setLoading(false);
+        return;
       }
 
       setResult(data.data);
@@ -116,7 +130,7 @@ export default function Home() {
         setSource(data.source);
       }
     } catch (err: any) {
-      console.error(err);
+      console.error("Analysis request failed:", err);
       setError(err.message || "Something went wrong during analysis.");
     } finally {
       setLoading(false);
